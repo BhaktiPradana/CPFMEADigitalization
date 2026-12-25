@@ -1,0 +1,146 @@
+@model CpPfmeaDigitalization.Models.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+}
+
+<style>
+    .login-container {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #f4f7f9;
+    }
+
+    .auth-card {
+        border: none;
+        border-radius: 25px;
+        background: #ffffff;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .auth-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 30px 60px rgba(0,0,0,0.15);
+    }
+
+    .auth-header {
+        background: #ffffff;
+        padding: 40px 20px 20px 20px;
+        text-align: center;
+        border-bottom: 3px solid #0056b3;
+    }
+
+    .auth-logo {
+        height: 70px;
+        width: auto;
+        margin-bottom: 15px;
+        filter: drop-shadow(0px 2px 2px rgba(0,0,0,0.05));
+    }
+
+    .system-title {
+        color: #002d5d;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+    }
+
+    .form-label {
+        color: #495057;
+        font-size: 0.85rem;
+        margin-bottom: 8px;
+    }
+
+    .form-control {
+        border-radius: 12px;
+        padding: 12px 15px;
+        border: 1px solid #dee2e6;
+        background: #f8f9fa;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        box-shadow: 0 0 0 4px rgba(0, 86, 179, 0.15);
+        background: #fff;
+        border-color: #0056b3;
+    }
+
+    .input-group-text {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-right: none;
+        border-radius: 12px 0 0 12px;
+        color: #0056b3;
+    }
+
+    .input-group .form-control {
+        border-left: none;
+        border-radius: 0 12px 12px 0;
+    }
+
+    .btn-login {
+        background: linear-gradient(135deg, #0056b3 0%, #004085 100%);
+        border: none;
+        border-radius: 12px;
+        padding: 14px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        box-shadow: 0 4px 15px rgba(0, 86, 179, 0.3);
+        transition: all 0.3s ease;
+        color: white;
+    }
+
+    .btn-login:hover {
+        box-shadow: 0 8px 25px rgba(0, 86, 179, 0.4);
+        transform: translateY(-2px);
+        color: white;
+    }
+
+    .btn-login:active {
+        transform: translateY(1px);
+    }
+</style>
+<div class="login-container">
+    <div class="col-11 col-sm-8 col-md-6 col-lg-4">
+        <div class="card auth-card">
+            <div class="auth-header">
+                <img src="~/images/OSI_logo.png" alt="OSI Logo" class="auth-logo" />
+                <h4 class="system-title mb-0">PFMEA System</h4>
+                <p class="text-muted small mb-0">Automotive Digital Solutions</p>
+            </div>
+            <div class="card-body p-4 p-lg-5">
+                <form asp-action="Login" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-4 text-center"></div>
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Employee Badge Number</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person-badge"></i></span>
+                            <input asp-for="BadgeNumber" class="form-control" placeholder="Enter Badge ID" required autofocus />
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">System Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-shield-lock"></i></span>
+                            <input asp-for="Password" type="password" class="form-control" placeholder="••••••••" required />
+                        </div>
+                    </div>
+                    <div class="d-grid mt-5">
+                        <button type="submit" class="btn btn-primary btn-login">
+                            Sign In <i class="bi bi-box-arrow-in-right ms-2"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer bg-light border-0 text-center py-4">
+                <p class="text-muted small mb-0">
+                    New Employee?
+                    <a asp-action="Register" class="text-primary fw-bold text-decoration-none">Register Here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

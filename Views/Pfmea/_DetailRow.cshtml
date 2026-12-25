@@ -1,0 +1,149 @@
+@model CpPfmeaDigitalization.Models.PfmeaDetail
+@{
+    int i = (int)ViewData["Index"];
+    bool isReadOnly = ViewData["IsReadOnly"] != null ? (bool)ViewData["IsReadOnly"] : false;
+    string readonlyAttr = isReadOnly ? "readonly" : "";
+
+    string btnSubStyle = "padding: 2px 5px; font-size: 10px; line-height: 1; margin-top: 4px; display: block; width: 100%; text-align: left;";
+}
+
+<tr class="pfmea-row" data-index="@i">
+    <td class="text-center align-middle frozen-col" data-col-idx="0">
+        <div class="d-flex flex-column align-items-center" style="gap: 4px;">
+            <input type="hidden" name="Details[@i].Id" value="@Model.Id" class="row-id" />
+            <input type="hidden" name="Details[@i].PfmeaHeaderId" value="@Model.PfmeaHeaderId" class="row-header-id" />
+
+            <input type="number" name="Details[@i].IssueNo" value="@Model.IssueNo"
+                   class="form-control form-control-sm text-center fw-bold issue-no-input"
+                   style="width:55px; font-size: 11px;" @readonlyAttr onchange="applyAutoMerge()" />
+
+            @if (!isReadOnly)
+            {
+                <button type="button" class="btn-pin-row" onclick="toggleRowFreeze(this)">
+                    <i class="bi bi-pin-angle"></i> Pin
+                </button>
+            }
+        </div>
+    </td>
+
+    <td class="bg-history-cell" data-col-idx="1">
+        <textarea name="Details[@i].HistoryChangeAuth" class="form-control form-control-sm" @readonlyAttr oninput="applyAutoMerge()">@Model.HistoryChangeAuth</textarea>
+        @if (!isReadOnly)
+        {
+            <button type="button" class="btn btn-outline-secondary btn-sm" style="@btnSubStyle" onclick="duplicateStep(this, 1)">+ Sub History</button>
+        }
+    </td>
+
+    <td data-col-idx="2">
+        <textarea name="Details[@i].ProcessItem" class="form-control form-control-sm guidance-trigger" data-column="ProcessItem" @readonlyAttr oninput="applyAutoMerge()">@Model.ProcessItem</textarea>
+        @if (!isReadOnly)
+        {
+            <button type="button" class="btn btn-outline-secondary btn-sm" style="@btnSubStyle" onclick="duplicateStep(this, 2)">+ Sub Item</button>
+        }
+    </td>
+
+    <td data-col-idx="3">
+        <textarea name="Details[@i].ProcessStepStation" class="form-control form-control-sm guidance-trigger" data-column="ProcessStepStation" @readonlyAttr oninput="applyAutoMerge()">@Model.ProcessStepStation</textarea>
+        @if (!isReadOnly)
+        {
+            <button type="button" class="btn btn-outline-primary btn-sm" style="@btnSubStyle" onclick="duplicateStep(this, 3)">+ Sub Step</button>
+        }
+    </td>
+
+    <td data-col-idx="4">
+        <textarea name="Details[@i].ProcessWorkElement" class="form-control form-control-sm guidance-trigger" data-column="ProcessWorkElement" @readonlyAttr oninput="applyAutoMerge()">@Model.ProcessWorkElement</textarea>
+        @if (!isReadOnly)
+        {
+            <button type="button" class="btn btn-outline-primary btn-sm" style="@btnSubStyle" onclick="duplicateStep(this, 4)">+ Sub Element</button>
+        }
+    </td>
+
+    <td data-col-idx="5">
+        <textarea name="Details[@i].FunctionProcessItem" class="form-control form-control-sm guidance-trigger" data-column="FunctionProcessItem" @readonlyAttr oninput="applyAutoMerge()">@Model.FunctionProcessItem</textarea>
+        @if (!isReadOnly)
+        {
+            <button type="button" class="btn btn-outline-info btn-sm" style="@btnSubStyle" onclick="duplicateStep(this, 5)">+ Sub Func Item</button>
+        }
+    </td>
+    <td data-col-idx="6">
+        <textarea name="Details[@i].FunctionProcessStep" class="form-control form-control-sm guidance-trigger" data-column="FunctionProcessStep" @readonlyAttr oninput="applyAutoMerge()">@Model.FunctionProcessStep</textarea>
+        @if (!isReadOnly)
+        {
+            <button type="button" class="btn btn-outline-info btn-sm" style="@btnSubStyle" onclick="duplicateStep(this, 6)">+ Sub Func Step</button>
+        }
+    </td>
+    <td data-col-idx="7">
+        <textarea name="Details[@i].FunctionWorkElement" class="form-control form-control-sm guidance-trigger" data-column="FunctionWorkElement" @readonlyAttr oninput="applyAutoMerge()">@Model.FunctionWorkElement</textarea>
+        @if (!isReadOnly)
+        {
+            <button type="button" class="btn btn-outline-info btn-sm" style="@btnSubStyle" onclick="duplicateStep(this, 7)">+ Sub Func Work</button>
+        }
+    </td>
+
+    <td data-col-idx="8">
+        <textarea name="Details[@i].FailureEffect" class="form-control form-control-sm guidance-trigger" data-column="FailureEffect" @readonlyAttr oninput="applyAutoMerge()">@Model.FailureEffect</textarea>
+        @if (!isReadOnly)
+        {
+            <button type="button" class="btn btn-outline-danger btn-sm" style="@btnSubStyle" onclick="duplicateStep(this, 8)">+ Sub Effect</button>
+        }
+    </td>
+    <td data-col-idx="9">
+        <input type="number" name="Details[@i].Severity" value="@Model.Severity" class="form-control form-control-sm calc-trigger s-val" min="0" max="10" @readonlyAttr onchange="applyAutoMerge()" />
+    </td>
+
+    <td data-col-idx="10">
+        <textarea name="Details[@i].FailureMode" class="form-control form-control-sm guidance-trigger" data-column="FailureMode" @readonlyAttr oninput="applyAutoMerge()">@Model.FailureMode</textarea>
+        @if (!isReadOnly)
+        {
+            <button type="button" class="btn btn-outline-danger btn-sm" style="@btnSubStyle" onclick="duplicateStep(this, 10)">+ Sub Mode</button>
+        }
+    </td>
+    <td data-col-idx="11">
+        <textarea name="Details[@i].FailureCause" class="form-control form-control-sm guidance-trigger" data-column="FailureCause" @readonlyAttr oninput="applyAutoMerge()">@Model.FailureCause</textarea>
+        @if (!isReadOnly)
+        {
+            <button type="button" class="btn btn-outline-danger btn-sm" style="@btnSubStyle" onclick="duplicateStep(this, 11)">+ Sub Cause</button>
+        }
+    </td>
+
+    <td><textarea name="Details[@i].CurrentPreventionControl" class="form-control form-control-sm guidance-trigger" data-column="CurrentPreventionControl" @readonlyAttr>@Model.CurrentPreventionControl</textarea></td>
+    <td><input type="number" name="Details[@i].Occurrence" value="@Model.Occurrence" class="form-control form-control-sm calc-trigger o-val" min="0" max="10" @readonlyAttr /></td>
+    <td><textarea name="Details[@i].CurrentDetectionControl" class="form-control form-control-sm guidance-trigger" data-column="CurrentDetectionControl" @readonlyAttr>@Model.CurrentDetectionControl</textarea></td>
+    <td><input type="number" name="Details[@i].Detection" value="@Model.Detection" class="form-control form-control-sm calc-trigger d-val" min="0" max="10" @readonlyAttr /></td>
+    <td><input type="text" name="Details[@i].PfmeaAP_Current" value="@Model.PfmeaAP_Current" class="form-control form-control-sm ap-display fw-bold text-center" style="width:50px" readonly /></td>
+    <td><input type="text" name="Details[@i].SpProdChar" value="@Model.SpProdChar" class="form-control form-control-sm" @readonlyAttr /></td>
+    <td><input type="text" name="Details[@i].FilterCode" value="@Model.FilterCode" class="form-control form-control-sm" @readonlyAttr /></td>
+
+    <td><textarea name="Details[@i].PreventionAction" class="form-control form-control-sm" @readonlyAttr>@Model.PreventionAction</textarea></td>
+    <td><textarea name="Details[@i].DetectionAction" class="form-control form-control-sm" @readonlyAttr>@Model.DetectionAction</textarea></td>
+    <td><input type="text" name="Details[@i].ResponsiblePerson" value="@Model.ResponsiblePerson" class="form-control form-control-sm" @readonlyAttr /></td>
+    <td><input type="date" name="Details[@i].TargetCompletionDate" value="@(Model.TargetCompletionDate?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm" @readonlyAttr /></td>
+    <td><input type="text" name="Details[@i].Status" value="@Model.Status" class="form-control form-control-sm" @readonlyAttr /></td>
+    <td><textarea name="Details[@i].ActionTaken" class="form-control form-control-sm" @readonlyAttr>@Model.ActionTaken</textarea></td>
+    <td><input type="date" name="Details[@i].CompletionDate" value="@(Model.CompletionDate?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm" @readonlyAttr /></td>
+
+    <td><input type="number" name="Details[@i].Severity_New" value="@Model.Severity_New" class="form-control form-control-sm calc-trigger-new sn-val" min="0" max="10" @readonlyAttr /></td>
+    <td><input type="number" name="Details[@i].Occurrence_New" value="@Model.Occurrence_New" class="form-control form-control-sm calc-trigger-new on-val" min="0" max="10" @readonlyAttr /></td>
+    <td><input type="number" name="Details[@i].Detection_New" value="@Model.Detection_New" class="form-control form-control-sm calc-trigger-new dn-val" min="0" max="10" @readonlyAttr /></td>
+    <td><input type="text" name="Details[@i].SpProdChar_New" value="@Model.SpProdChar_New" class="form-control form-control-sm" @readonlyAttr /></td>
+    <td><input type="text" name="Details[@i].PfmeaAP_New" value="@Model.PfmeaAP_New" class="form-control form-control-sm ap-new-display fw-bold text-center" style="width:50px" readonly /></td>
+
+    <td><textarea name="Details[@i].Remarks" class="form-control form-control-sm" @readonlyAttr>@Model.Remarks</textarea></td>
+
+    <td class="text-center align-middle">
+        @if (!isReadOnly)
+        {
+            <div class="d-flex flex-column gap-1" style="min-width: 80px;">
+                <button type="button" class="btn btn-success btn-sm btn-save-row" title="Save this row to DB">
+                    <i class="bi bi-save"></i> Save
+                </button>
+                <button type="button" class="btn btn-warning btn-sm" onclick="duplicateRow(this)" title="Duplicate complete row">
+                    <i class="bi bi-layers-fill"></i> Copy
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)" title="Delete row">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
+        }
+    </td>
+</tr>

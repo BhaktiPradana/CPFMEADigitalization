@@ -1,0 +1,94 @@
+@model CpPfmeaDigitalization.Models.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "User Registration";
+}
+
+<style>
+    .reg-container {
+        padding: 50px 0;
+        display: flex;
+        justify-content: center;
+    }
+
+    .reg-card {
+        border: none;
+        border-radius: 25px;
+        background: #ffffff;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+    }
+
+    .reg-header {
+        background: #f8f9fa;
+        border-radius: 25px 25px 0 0;
+        padding: 30px;
+        border-bottom: 2px solid #0056b3;
+    }
+
+    .form-floating > .form-control:focus ~ label::after {
+        background-color: transparent !important;
+    }
+
+    .btn-reg {
+        background: #0056b3;
+        border: none;
+        border-radius: 12px;
+        padding: 14px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .btn-reg:hover {
+            background: #004085;
+            box-shadow: 0 8px 20px rgba(0, 64, 133, 0.3);
+        }
+</style>
+
+<div class="reg-container">
+    <div class="col-11 col-sm-10 col-md-8 col-lg-5">
+        <div class="card reg-card">
+            <div class="reg-header text-center">
+                <img src="~/images/OSI_logo.png" alt="OSI Logo" style="height: 40px;" class="mb-3" />
+                <h3 class="fw-bold text-dark mb-1">Employee Registration</h3>
+                <p class="text-muted small">Access the Automotive PFMEA Digitalization Tool</p>
+            </div>
+            <div class="card-body p-4 p-lg-5">
+                <form asp-action="Register" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small fw-bold">ID Badge</label>
+                            <input asp-for="BadgeNumber" class="form-control" placeholder="203512" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small fw-bold">Full Name</label>
+                            <input asp-for="FullName" class="form-control" placeholder="Bhakti " required />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Corporate Email</label>
+                        <input asp-for="Email" type="email" class="form-control" placeholder="name@company.com" required />
+                    </div>
+                    <hr class="my-4 opacity-50">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small fw-bold">Password</label>
+                            <input asp-for="Password" type="password" class="form-control" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small fw-bold">Verify Password</label>
+                            <input asp-for="ConfirmPassword" type="password" class="form-control" required />
+                        </div>
+                    </div>
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary btn-reg">
+                            CREATE ACCOUNT <i class="bi bi-person-plus-fill ms-2"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer bg-light border-0 text-center py-3" style="border-radius: 0 0 25px 25px;">
+                <span class="small text-muted">Already registered? <a asp-action="Login" class="text-primary fw-bold text-decoration-none">Login Here</a></span>
+            </div>
+        </div>
+    </div>
+</div>

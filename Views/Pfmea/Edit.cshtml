@@ -1,0 +1,655 @@
+@model CpPfmeaDigitalization.Models.PfmeaHeader
+@{
+    ViewData["Title"] = "PFMEA Worksheet";
+    bool isReadOnly = !User.Identity.IsAuthenticated;
+}
+
+<style>
+    :root {
+        --pfmea-border-color: #dee2e6;
+        --pfmea-frozen-bg: #ffffff;
+        --pfmea-pinned-bg: #fff9c4;
+        --pfmea-header-bg: #ffffff;
+        --z-index-frozen-col: 800;
+        --z-index-frozen-row: 900;
+        --z-index-header-sticky: 1000;
+        --z-index-header-frozen: 1100;
+        --z-index-guidance: 1200;
+    }
+
+    .table-container {
+        display: flex;
+        flex-direction: column;
+        overflow: auto;
+        height: calc(100vh - 250px);
+        max-width: 100%;
+        position: relative;
+        background: #fff;
+        border: 1px solid var(--pfmea-border-color);
+    }
+
+    .table-pfmea {
+        border-collapse: separate;
+        border-spacing: 0;
+        width: 100%;
+    }
+
+    .table-pfmea th, .table-pfmea td {
+        min-width: 120px;
+        vertical-align: top;
+        font-size: 12px;
+        border-right: 1px solid var(--pfmea-border-color);
+        border-bottom: 1px solid var(--pfmea-border-color);
+        padding: 8px;
+        background-color: #fff;
+        background-clip: padding-box;
+    }
+    .table-pfmea td[rowspan] {
+        vertical-align: middle !important;
+        background-color: #fff !important;
+    }
+
+    .merged-cell { display: none !important; }
+
+    .table-pfmea thead th {
+        position: sticky;
+        top: 0;
+        z-index: var(--z-index-header-sticky);
+        border-top: 1px solid var(--pfmea-border-color);
+    }
+
+    .table-pfmea thead tr:nth-child(2) th {
+        top: 41px;
+        z-index: calc(var(--z-index-header-sticky) - 10);
+    }
+
+    .frozen-col {
+        position: sticky !important;
+        z-index: var(--z-index-frozen-col);
+        background-color: var(--pfmea-frozen-bg) !important;
+    }
+
+    .last-frozen {
+        border-right: 2px solid #0d6efd !important;
+        box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+    }
+
+    .pfmea-row.frozen-row td {
+        position: sticky;
+        top: 82px;
+        z-index: var(--z-index-frozen-row) !important;
+        background-color: var(--pfmea-pinned-bg) !important;
+    }
+
+    .bg-history { background-color: #ffff00 !important; }
+    .bg-group-1 { background-color: #f2f2f2 !important; }
+    .bg-group-2 { background-color: #007bff !important; color: white !important; }
+    .bg-group-3 { background-color: #9370db !important; color: white !important; }
+    .bg-group-green { background-color: #28a745 !important; color: white !important; }
+</style>
+
+<div class="container-fluid mt-3">
+    <form asp-action="SaveDetails" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h4 class="mb-0">PFMEA Worksheet</h4>
+                <small class="text-muted">ID: @Model.Id | Last Updated: @DateTime.Now.ToString("g")</small>
+            </div>
+            <div class="d-flex gap-2">
+                <a asp-action="Index" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-arrow-left"></i> Back
+                </a>
+                <a asp-action="ExportToExcel" asp-route-id="@Model.Id" class="btn btn-success btn-sm">
+                    <i class="bi bi-file-earmark-excel"></i> Export to Excel
+                </a>
+                @if (!isReadOnly)
+                {
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="bi bi-save"></i> Save All Changes (Header & Table)
+                    </button>
+                }
+            </div>
+        </div>
+        <div class="card mb-4 bg-light shadow-sm border-primary">
+            <div class="card-header py-1 bg-primary text-white">
+                <small class="fw-bold">HEADER INFORMATION</small>
+            </div>
+            <div class="card-body p-3">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="small fw-bold text-primary">Company Name:</label>
+                        <input asp-for="CompanyName" class="form-control form-control-sm" readonly="@isReadOnly" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="small fw-bold text-primary">Customer Name:</label>
+                        <input asp-for="CustomerName" class="form-control form-control-sm" readonly="@isReadOnly" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="small fw-bold text-primary">Engineering Location:</label>
+                        <input asp-for="EngineeringLocation" class="form-control form-control-sm" readonly="@isReadOnly" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="small fw-bold text-primary">Process Responsibility:</label>
+                        <input asp-for="ProcessResponsibility" class="form-control form-control-sm" readonly="@isReadOnly" />
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="small fw-bold">PFMEA ID No:</label>
+                        <input asp-for="PfmeaIdNo" class="form-control form-control-sm" readonly="@isReadOnly" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="small fw-bold">Model / Year Platform:</label>
+                        <input asp-for="ModelYearPlatform" class="form-control form-control-sm" readonly="@isReadOnly" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="small fw-bold">Subject:</label>
+                        <input asp-for="Subject" class="form-control form-control-sm" readonly="@isReadOnly" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="small fw-bold">Confidentiality:</label>
+                        <select asp-for="ConfidentialityLevel" class="form-select form-select-sm" disabled="@isReadOnly">
+                            <option value="Internal">Internal</option>
+                            <option value="Proprietary">Proprietary</option>
+                            <option value="Confidential">Confidential</option>
+                        </select>
+                        @if (isReadOnly) { <input type="hidden" asp-for="ConfidentialityLevel" /> }
+                    </div>
+                    <div class="col-md-2">
+                        <label class="small fw-bold">Start Date:</label>
+                        <input asp-for="PfmeaStartDate" type="date" value="@Model.PfmeaStartDate.ToString("yyyy-MM-dd")" class="form-control form-control-sm" readonly="@isReadOnly" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="small fw-bold">Revision Date:</label>
+                        <input asp-for="PfmeaRevisionDate" type="date" value="@Model.PfmeaRevisionDate.ToString("yyyy-MM-dd")" class="form-control form-control-sm" readonly="@isReadOnly" />
+                    </div>
+                    <div class="col-md-12">
+                        <label class="small fw-bold">Cross Function Team:</label>
+                        <textarea asp-for="CrossFunctionTeam" class="form-control form-control-sm" rows="1" readonly="@isReadOnly">@Model.CrossFunctionTeam</textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="table-container">
+            <div id="guidance-container" class="alert alert-info d-none shadow-sm">
+                <button type="button" class="btn-close float-end" onclick="closeGuidance()"></button>
+                <div class="d-flex">
+                    <div class="me-2"><i class="bi bi-info-circle-fill text-info"></i></div>
+                    <div>
+                        <strong id="guidance-title">Title</strong>:
+                        <span id="guidance-text" class="small text-muted">Text...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div style="overflow: auto; flex-grow: 1;">
+                <table class="table table-bordered table-pfmea" id="pfmeaTable">
+                    <thead class="text-center align-middle">
+                        <tr>
+                            <th rowspan="2" class="bg-white-header" data-group-start="0">
+                                Issue # <button type="button" class="btn-freeze" onclick="toggleGroupFreeze(0, 1, this)"><i class="bi bi-pin-angle"></i></button>
+                            </th>
+
+                            <th colspan="1" class="bg-white-header" data-group-start="1">
+                                Continual Improvement <button type="button" class="btn-freeze" onclick="toggleGroupFreeze(1, 1, this)"><i class="bi bi-pin-angle"></i></button>
+                            </th>
+
+                            <th colspan="3" class="bg-white-header" data-group-start="2">
+                                Structure Analysis (Step 2) <button type="button" class="btn-freeze" onclick="toggleGroupFreeze(2, 3, this)"><i class="bi bi-pin-angle"></i></button>
+                            </th>
+
+                            <th colspan="3" class="bg-white-header" data-group-start="5">
+                                Function Analysis (Step 3) <button type="button" class="btn-freeze" onclick="toggleGroupFreeze(5, 3, this)"><i class="bi bi-pin-angle"></i></button>
+                            </th>
+
+                            <th colspan="4" class="bg-white-header" data-group-start="8">
+                                Failure Analysis (Step 4) <button type="button" class="btn-freeze" onclick="toggleGroupFreeze(8, 4, this)"><i class="bi bi-pin-angle"></i></button>
+                            </th>
+
+                            <th colspan="7" class="bg-white-header" data-group-start="12">
+                                Risk Analysis (Step 5) <button type="button" class="btn-freeze" onclick="toggleGroupFreeze(12, 7, this)"><i class="bi bi-pin-angle"></i></button>
+                            </th>
+
+                            <th colspan="12" class="bg-white-header" data-group-start="19">
+                                Optimization (Step 6) <button type="button" class="btn-freeze" onclick="toggleGroupFreeze(19, 12, this)"><i class="bi bi-pin-angle"></i></button>
+                            </th>
+
+                            <th rowspan="2" class="bg-white-header">Remarks</th>
+                            <th rowspan="2" class="bg-white-header">Act</th>
+                        </tr>
+                        <tr>
+                            <th class="bg-history">History/ Change Auth</th> <th class="bg-group-1">1. Process item</th>
+                            <th class="bg-group-2">2. Process Step</th>
+                            <th class="bg-group-3">3. Process Work Element</th>
+                            <th class="bg-group-1">1. Function of Item</th>
+                            <th class="bg-group-2">2. Function of Step</th>
+                            <th class="bg-group-3">3. Function of Work</th>
+                            <th class="bg-group-1">1. Failure Effect</th>
+                            <th class="bg-group-green">S</th>
+                            <th class="bg-group-2">2. Failure Mode</th>
+                            <th class="bg-group-3">3. Failure Cause</th>
+                            <th class="bg-group-green">Current PC</th>
+                            <th class="bg-group-green">O</th>
+                            <th class="bg-group-green">Current DC</th>
+                            <th class="bg-group-green">D</th>
+                            <th class="bg-group-green">AP</th>
+                            <th class="bg-group-2">Sp Prod Char</th>
+                            <th class="bg-white-header">Filter Code</th>
+                            <th class="bg-group-green">Prev. Action</th>
+                            <th class="bg-group-green">Det. Action</th>
+                            <th class="bg-white-header">Responsible</th>
+                            <th class="bg-white-header">Target Date</th>
+                            <th class="bg-white-header">Status</th>
+                            <th class="bg-white-header">Action Taken</th>
+                            <th class="bg-white-header">Comp. Date</th>
+                            <th class="bg-group-green">S</th>
+                            <th class="bg-group-green">O</th>
+                            <th class="bg-group-green">D</th>
+                            <th class="bg-group-2">Sp Prod Char</th>
+                            <th class="bg-group-green">PFMEA AP</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        @for (int i = 0; i < Model.Details.Count; i++)
+                        {
+                            @await Html.PartialAsync("_DetailRow", Model.Details[i],
+                            new ViewDataDictionary(ViewData) { { "Index", i }, { "IsReadOnly", isReadOnly } })
+                                            }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+            <div class="fixed-bottom bg-white p-3 border-top shadow">
+                @if (User.Identity.IsAuthenticated)
+                {
+                    <button type="button" class="btn btn-success" onclick="addRow()">+ Add Row</button>
+                    <button type="submit" class="btn btn-primary float-end">Save All Changes (Header & Table)</button>
+                }
+                else
+                {
+                    <div class="alert alert-warning d-inline-block p-2 mb-0">
+                        <strong>Read-Only Mode:</strong> Please log in to edit.
+                    </div>
+                }
+                <a asp-action="Index" class="btn btn-secondary float-end me-2">Back</a>
+            </div>
+    </form>
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    var jQueryInstance = jQuery.noConflict();
+    let currentIndex = @Model.Details.Count;
+    const guidanceData = @Html.Raw(Json.Serialize(ViewBag.Guidance)) || [];
+    function calculateAP_JS(s, o, d) {
+        if (s <= 0 || o <= 0 || d <= 0) return "";
+        if (s >= 9) {
+            if (o >= 6 || d >= 7) return "H";
+            if (o >= 2 || d >= 5) return "M";
+            return "L";
+        } else if (s >= 7) {
+            if (o >= 6 || d >= 7) return "H";
+            return "M";
+        } else {
+            if (o >= 6 && d >= 7) return "M";
+            return "L";
+        }
+    }
+
+    function closeGuidance() {
+        jQueryInstance('#guidance-container').addClass('d-none');
+    }
+
+    function getRowData(row) {
+        const detail = {};
+        jQueryInstance(row).find('input, textarea, select').each(function() {
+            const nameAttr = jQueryInstance(this).attr('name');
+            if (nameAttr) {
+                const propName = nameAttr.split('.').pop();
+                detail[propName] = jQueryInstance(this).val();
+            }
+        });
+        detail.PfmeaHeaderId = jQueryInstance(row).find('.row-header-id').val() || jQueryInstance('input[name="Id"]').val();
+        return detail;
+    }
+
+    function applyAutoMerge() {
+        const table = document.getElementById('pfmeaTable');
+        if (!table) return;
+        const rows = Array.from(table.querySelectorAll('tr.pfmea-row'));
+        if (rows.length === 0) return;
+        const columnsToMerge = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11];
+        rows.forEach(row => {
+            Array.from(row.cells).forEach(cell => {
+                cell.rowSpan = 1;
+                cell.style.display = "";
+                cell.classList.remove('merged-cell');
+            });
+        });
+
+        columnsToMerge.forEach((colIdx) => {
+            let startCell = null;
+            let count = 1;
+
+            rows.forEach((row, index) => {
+                const currentCell = row.cells[colIdx];
+                if (!currentCell) return;
+
+                const currentVal = currentCell.querySelector('input, textarea')?.value.trim() || '';
+
+                if (index === 0) {
+                    startCell = currentCell;
+                    return;
+                }
+
+                const prevRow = rows[index - 1];
+                const prevCell = prevRow.cells[colIdx];
+                const prevVal = prevCell?.querySelector('input, textarea')?.value.trim() || '';
+
+                let isParentMerged = true;
+                if (colIdx > 0) {
+                    let currentPos = columnsToMerge.indexOf(colIdx);
+                    let prevColIdx = columnsToMerge[currentPos - 1];
+                    if (row.cells[prevColIdx].style.display !== "none") {
+                        isParentMerged = false;
+                    }
+                }
+
+                if (currentVal !== "" && currentVal === prevVal && isParentMerged) {
+                    count++;
+                    startCell.rowSpan = count;
+                    currentCell.style.display = "none";
+                    currentCell.classList.add('merged-cell');
+                } else {
+                    startCell = currentCell;
+                    count = 1;
+                }
+            });
+        });
+    }
+    function duplicateStep(btn, targetColIndex) {
+        const $ = jQueryInstance;
+        let currentRow = $(btn).closest('tr');
+        let currentIssueNo = currentRow.find('input[name*=".IssueNo"]').val() || 0;
+        let url = '@Url.Action("GetBlankRow", "Pfmea")' + '?index=' + currentIndex + '&lastIssueNo=' + (parseInt(currentIssueNo) - 1);
+
+        $.get(url, function(data) {
+            let newRow = $(data);
+            const colMapping = [
+                { idx: 0, prop: "IssueNo" },
+                { idx: 1, prop: "HistoryChangeAuth" },
+                { idx: 2, prop: "ProcessItem" },
+                { idx: 3, prop: "ProcessStepStation" },
+                { idx: 4, prop: "ProcessWorkElement" },
+                { idx: 5, prop: "FunctionProcessItem" },
+                { idx: 6, prop: "FunctionProcessStep" },
+                { idx: 7, prop: "FunctionWorkElement" },
+                { idx: 8, prop: "FailureEffect" },
+                { idx: 10, prop: "FailureMode" },
+                { idx: 11, prop: "FailureCause" }
+            ];
+            newRow.find('input, textarea, select').each(function() {
+                let input = $(this);
+                let nameAttr = input.attr('name');
+                if (!nameAttr) return;
+                let propName = nameAttr.split('.').pop();
+                if (propName === "PfmeaHeaderId") {
+                    input.val(currentRow.find('.row-header-id').val());
+                    return;
+                }
+                let mapping = colMapping.find(m => m.prop === propName);
+
+                if (mapping) {
+                    if (mapping.idx <= targetColIndex) {
+                        let sourceInput = currentRow.find(`[name$=".${propName}"]`);
+                        if (sourceInput.length > 0) {
+                            input.val(sourceInput.val());
+                        }
+                    }
+                    else {
+                        if (input.attr('type') === 'number') input.val(0);
+                        else input.val('');
+                    }
+                } else {
+                    if (propName !== "Id") {
+                        if (input.attr('type') === 'number') input.val(0);
+                        else input.val('');
+                    } else {
+                        input.val(0);
+                    }
+                }
+            });
+            currentRow.after(newRow);
+            currentIndex++;
+            newRow.find('.calc-trigger, .calc-trigger-new').first().trigger('change');
+            applyAutoMerge();
+            newRow.hide().fadeIn(300);
+        }).fail(function(xhr) {
+            console.error("Error duplicating row:", xhr.responseText);
+            alert("Gagal menambah sub-item.");
+        });
+    }
+
+    function duplicateRow(btn) {
+        let currentRow = jQueryInstance(btn).closest('tr');
+        let url = '@Url.Action("GetBlankRow", "Pfmea")' + '?index=' + currentIndex;
+
+        jQueryInstance.get(url, function(data) {
+            let newRow = jQueryInstance(data);
+            currentRow.find('input, textarea, select').each(function() {
+                let source = jQueryInstance(this);
+                let nameAttr = source.attr('name');
+                if (nameAttr) {
+                    let propName = nameAttr.split('.').pop();
+                    if (!propName.toLowerCase().includes("id")) {
+                        newRow.find(`[name$=".${propName}"]`).val(source.val());
+                    }
+                }
+            });
+
+            newRow.find('.row-header-id').val(currentRow.find('.row-header-id').val());
+            currentRow.after(newRow);
+            newRow.find('.calc-trigger, .calc-trigger-new').first().trigger('change');
+            currentIndex++;
+            applyAutoMerge();
+            newRow.hide().fadeIn(500);
+        });
+    }
+
+    function addRow() {
+        let lastIssueNo = 0;
+        jQueryInstance('#tableBody tr').each(function() {
+            let val = parseInt(jQueryInstance(this).find('input[name*=".IssueNo"]').val());
+            if (!isNaN(val) && val > lastIssueNo) {
+                lastIssueNo = val;
+            }
+        });
+
+        let nextIssueNo = lastIssueNo + 1;
+        let url = '@Url.Action("GetBlankRow", "Pfmea")' + '?index=' + currentIndex + '&lastIssueNo=' + lastIssueNo;
+
+        jQueryInstance.get(url, function(data) {
+            let newRow = jQueryInstance(data);
+            newRow.find('input, textarea').each(function() {
+                let input = jQueryInstance(this);
+                if (!input.attr('name').includes('IssueNo') &&
+                    !input.attr('name').includes('PfmeaHeaderId') &&
+                    !input.hasClass('row-header-id')) {
+
+                    if (input.attr('type') === 'number') {
+                        input.val(0);
+                    } else {
+                        input.val('');
+                    }
+                }
+            });
+            newRow.find('input[name*=".IssueNo"]').val(nextIssueNo);
+            jQueryInstance('#tableBody').append(newRow);
+            newRow.find('.calc-trigger, .calc-trigger-new').first().trigger('change');
+
+            currentIndex++;
+            applyAutoMerge();
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            newRow.hide().fadeIn(300);
+        });
+    }
+
+    function removeRow(btn) {
+        if (confirm("Are you sure you want to remove this row?")) {
+            jQueryInstance(btn).closest('tr').fadeOut(300, function() {
+                jQueryInstance(this).remove();
+                applyAutoMerge();
+            });
+        }
+    }
+
+    function toggleRowFreeze(btn) {
+        const row = btn.closest('tr');
+        row.classList.toggle('frozen-row');
+        btn.classList.toggle('active');
+        if (row.classList.contains('frozen-row')) {
+            btn.innerHTML = '<i class="bi bi-pin-fill"></i> Unpin';
+        } else {
+            btn.innerHTML = '<i class="bi bi-pin-angle"></i> Pin';
+        }
+        applyFreezeLogic();
+    }
+
+    let activeFrozenIndices = new Set();
+    function toggleGroupFreeze(startIndex, span, btn) {
+        if (!btn) return;
+        const isActive = btn.classList.contains('active');
+        for (let i = 0; i < span; i++) {
+            const targetIdx = startIndex + i;
+            if (isActive) { activeFrozenIndices.delete(targetIdx); }
+            else { activeFrozenIndices.add(targetIdx); }
+        }
+        btn.classList.toggle('active');
+        requestAnimationFrame(() => { applyFreezeLogic(); });
+    }
+
+    function applyFreezeLogic() {
+        const table = document.getElementById('pfmeaTable');
+        if (!table) return;
+        const headRows = table.querySelectorAll('thead tr');
+        const bodyRows = table.querySelectorAll('tbody tr');
+
+        table.querySelectorAll('.frozen-col, .last-frozen').forEach(el => {
+            el.classList.remove('frozen-col', 'last-frozen');
+            el.style.left = '';
+        });
+
+        if (activeFrozenIndices.size === 0) return;
+
+        const sortedIndices = Array.from(activeFrozenIndices).sort((a, b) => a - b);
+        let currentLeftOffset = 0;
+
+        sortedIndices.forEach((colIdx, listIdx) => {
+            const isLast = (listIdx === sortedIndices.length - 1);
+            let columnWidth = 0;
+            if (bodyRows.length > 0 && bodyRows[0].cells[colIdx]) {
+                columnWidth = bodyRows[0].cells[colIdx].getBoundingClientRect().width;
+            }
+
+            bodyRows.forEach(row => {
+                const cell = row.cells[colIdx];
+                if (cell) {
+                    cell.classList.add('frozen-col');
+                    cell.style.left = currentLeftOffset + "px";
+                    if (isLast) cell.classList.add('last-frozen');
+                }
+            });
+
+            headRows.forEach(hRow => {
+                hRow.querySelectorAll('th').forEach(th => {
+                    const start = parseInt(th.getAttribute('data-group-start'));
+                    const span = th.colSpan || 1;
+                    if (!isNaN(start) && colIdx >= start && colIdx < (start + span)) {
+                        th.classList.add('frozen-col');
+                        if (colIdx === start) th.style.left = currentLeftOffset + "px";
+                    }
+                });
+            });
+            currentLeftOffset += columnWidth;
+        });
+    }
+
+    jQueryInstance(document).ready(function($) {
+        applyAutoMerge();
+        window.addEventListener('resize', applyFreezeLogic);
+
+        $(document).on('change blur', '#tableBody input, #tableBody textarea', function() {
+            applyAutoMerge();
+        });
+
+        $(document).on('focus click', '.guidance-trigger', function () {
+            const colName = $(this).data('column');
+            const info = guidanceData.find(g => (g.columnName || g.ColumnName) === colName);
+            if (info) {
+                $('#guidance-title').text(info.guidanceTitle || info.GuidanceTitle);
+                $('#guidance-text').text(info.guidanceText || info.GuidanceText);
+                $('#guidance-container').removeClass('d-none').hide().fadeIn(200);
+            }
+        });
+
+        function applyApStyle(element, apValue) {
+            if (apValue === "H") element.css({'background-color': '#dc3545', 'color': 'white', 'font-weight': 'bold'});
+            else if (apValue === "M") element.css({'background-color': '#ffc107', 'color': 'black', 'font-weight': 'bold'});
+            else if (apValue === "L") element.css({'background-color': '#28a745', 'color': 'white', 'font-weight': 'bold'});
+            else element.css({'background-color': '', 'color': ''});
+        }
+        $(document).on('input change', '.calc-trigger, .calc-trigger-new', function() {
+            let row = $(this).closest('tr');
+            let isNew = $(this).hasClass('calc-trigger-new');
+            let s = parseInt(row.find(isNew ? '.sn-val' : '.s-val').val()) || 0;
+            let o = parseInt(row.find(isNew ? '.on-val' : '.o-val').val()) || 0;
+            let d = parseInt(row.find(isNew ? '.dn-val' : '.d-val').val()) || 0;
+
+            let ap = calculateAP_JS(s, o, d);
+            let target = row.find(isNew ? '.ap-new-display' : '.ap-display');
+
+            target.val(ap);
+            applyApStyle(target, ap);
+        });
+
+        $(document).on('click', '.btn-save-row', function () {
+            const btn = $(this);
+            const row = btn.closest('tr');
+            btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span>');
+            const detail = getRowData(row);
+            $.ajax({
+                url: '@Url.Action("SaveSingleRow", "Pfmea")',
+                type: 'POST',
+                data: {
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val(),
+                    detail: detail
+                },
+                success: function (res) {
+                    if (res.success) {
+                        row.find('input[name$=".Id"]').val(res.newId);
+                        showNotification("Row saved to database!", "success");
+                        row.addClass('table-success');
+                        setTimeout(() => row.removeClass('table-success'), 1500);
+                    } else {
+                        alert("Database Error: " + res.message);
+                    }
+                },
+                error: function (xhr) {
+                    alert("Network error: " + xhr.statusText);
+                },
+                complete: function () {
+                    btn.prop('disabled', false).html('<i class="bi bi-save"></i> Save');
+                }
+            });
+        });
+    });
+
+    function showNotification(msg, type) {
+        const badge = jQueryInstance(`<div class="badge bg-${type} position-fixed" style="bottom:70px; right:20px; z-index:9999; padding:15px; font-size:14px;">${msg}</div>`);
+        jQueryInstance('body').append(badge);
+        badge.hide().fadeIn().delay(2000).fadeOut(() => badge.remove());
+    }
+</script>

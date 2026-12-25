@@ -1,0 +1,62 @@
+﻿@model CpPfmeaDigitalization.Models.PfmeaHeader
+@{
+    ViewData["Title"] = "Create New Scope";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between mb-3">
+        <h2> Create New Scope Definition </h2>
+        <a asp-action="Index" class="btn btn-secondary"> Back to Dashboard </a>
+    </div>
+    <div class="card p-4 shadow-sm">
+        <form asp-action="CreateHeader" method="post">
+            <div class="row">
+                <div class="col-md-6 form-group mb-2">
+                    <label> Company Name </label>
+                    <input asp-for="CompanyName" class="form-control"/>
+                </div>
+                <div class="col-md-6 form-group mb-2">
+                    <label> Engineering Location </label>
+                    <input asp-for="EngineeringLocation" class="form-control" />
+                </div>
+                <div class="col-md-6 form-group mb-2">
+                    <label> Customer Name </label>
+                    <input asp-for="CustomerName" class="form-control" />
+                </div>
+                <div class="col-md-6 form-group mb-2">
+                    <label> Model / Year Platform </label>
+                    <input asp-for="ModelYearPlatform" class="form-control" />
+                </div>
+                <div class="col-md-6 form-group mb-2">
+                    <label> Subject </label>
+                    <input asp-for="Subject" class="form-control" />
+                </div>
+                <div class="col-md-6 form-group mb-2">
+                    <label> Start Date </label>
+                    <input asp-for="PfmeaStartDate" type="date" class="form-control" />
+                </div>
+                <div class="col-md-6 form-group mb-2">
+                    <label> Revision Date </label>
+                    <input asp-for="PfmeaRevisionDate" type="date" class="form-control" />
+                </div>
+                <div class="col-md-6 form-group mb-2">
+                    <label> Cross Function Team </label>
+                    <input asp-for="CrossFunctionTeam" class="form-control" />
+                </div>
+                <div class="col-md-6 form-group mb-2">
+                    <label>PFMEA ID No.</label>
+                    <input asp-for="PfmeaIdNo" class="form-control" />
+                </div>
+                <div class="col-md-6 form-group mb-2">
+                    <label>Process Responsibility</label>
+                    <input asp-for="ProcessResponsibility" class="form-control" />
+                </div>
+                <div class="col-md-6 form-group mb-2">
+                    <label>Confidentiality Level</label>
+                    <input asp-for="ConfidentialityLevel" class="form-control" />
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-3">Save & Proceed to Worksheet</button>
+        </form>
+    </div>
+</div>
